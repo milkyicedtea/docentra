@@ -1,0 +1,12 @@
+target/
+node_modules/
+.svelte-kit/
+build/
+.env
+.env.prod
+PROJECT.md
+STACK.md
+.DS_Store
+.idea/
+backups/
+.env.prod

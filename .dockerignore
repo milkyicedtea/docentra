@@ -1,0 +1,10 @@
+.git
+.idea
+target
+api/target
+web/node_modules
+web/.svelte-kit
+web/build
+.env
+.env.*
+backups
