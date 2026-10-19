@@ -1,0 +1,40 @@
+[package]
+name = "docentra-api"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "docentra_api"
+path = "src/lib.rs"
+
+[[bin]]
+name = "docentra-api"
+path = "src/main.rs"
+
+[[bin]]
+name = "docentra-admin"
+path = "src/bin/docentra-admin.rs"
+
+[dependencies]
+anyhow = "1"
+argon2 = "0.5"
+aws-sdk-s3 = "1"
+base64 = "0.22"
+deadpool-postgres = { version = "0.15", features = ["rt_tokio_1", "with-time-0_3", "with-uuid-1", "with-serde_json-1"] }
+dotenvy = "0.15"
+rand = "0.9"
+refinery = { version = "0.10", features = ["tokio-postgres"] }
+rocket = { version = "0.5.4", features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+time = { version = "0.3", features = ["serde", "macros", "formatting", "parsing"] }
+tokio = { version = "1", features = ["full"] }
+tokio-postgres = { version = "0.7", features = ["with-time-0_3", "with-uuid-1", "with-serde_json-1"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v7", "serde"] }
+
+[dev-dependencies]
+rocket = { version = "0.5.4", features = ["json"] }
