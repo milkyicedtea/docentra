@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@plugin "tailwindcss-squircles";
+
+@theme {
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink: #141a20;
+  --color-paper: #f3f4f6;
+  --color-line: #d8dde3;
+  --color-navy: #1e3a5f;
+  --color-stamp: #b23a2e;
+  --color-approve: #2e6b4f;
+  --color-hold: #8a5a12;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #1e3a5f;
+    color: white;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-white;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-navy text-white hover:bg-[#162944];
+  }
+
+  .btn-ghost {
+    @apply border border-line bg-white text-ink hover:bg-paper;
+  }
+
+  .btn-danger {
+    @apply border border-stamp/30 bg-stamp/5 text-stamp hover:bg-stamp/10;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none placeholder:text-slate-400 focus:border-navy;
+  }
+
+  .label {
+    @apply mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
