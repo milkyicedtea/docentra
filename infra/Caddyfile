@@ -1,0 +1,13 @@
+# Everything, including the built SPA, is served by the Rust API.
+# SITE_ADDRESS is the public app hostname; S3_ADDRESS is the public hostname
+# for SeaweedFS so browser presigned uploads and signed downloads work.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy api:8000 {
+		flush_interval -1
+	}
+}
+
+{$S3_ADDRESS} {
+	reverse_proxy seaweedfs:8333
+}

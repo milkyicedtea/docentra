@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "docentra",
+      "credentials": [
+        {
+          "accessKey": "docentra",
+          "secretKey": "docentra-dev-secret"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write"]
+    }
+  ]
+}
