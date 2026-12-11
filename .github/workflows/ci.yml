@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: docentra
+          POSTGRES_PASSWORD: docentra
+          POSTGRES_DB: docentra_test
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U docentra -d docentra_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://docentra:docentra@localhost:5432/docentra_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: api
+      - name: Format
+        run: cargo fmt --manifest-path api/Cargo.toml --check
+      - name: Clippy
+        run: cargo clippy --manifest-path api/Cargo.toml --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --manifest-path api/Cargo.toml
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install
+        run: cd web && bun install --frozen-lockfile
+      - name: Lint
+        run: cd web && bun run lint
+      - name: Types
+        run: cd web && bun run check
+      - name: Build
+        run: cd web && bun run build
