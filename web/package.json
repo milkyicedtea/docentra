@@ -17,18 +17,18 @@
     "everything": "bun run typecheck && bun run lint && bun run build"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@fontsource-variable/archivo": "^5",
-    "@fontsource-variable/public-sans": "^5",
-    "@sveltejs/adapter-static": "^4.0.1",
-    "@sveltejs/kit": "^3.5.2",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@tailwindcss/vite": "^4",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.8.0",
-    "tailwindcss": "^4",
+    "@biomejs/biome": "^2.6.12",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "@sveltejs/adapter-static": "^4.0.2",
+    "@sveltejs/kit": "^3.7.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "tailwindcss": "^4.3.5",
     "tailwindcss-squircles": "^0.1.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2"
+    "vite": "^8.4.5"
   }
 }
