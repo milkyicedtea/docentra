@@ -57,7 +57,7 @@ test-api:
         -e POSTGRES_PASSWORD=docentra \
         -e POSTGRES_DB=docentra_test \
         -p 127.0.0.1::5432 \
-        postgres:17 >/dev/null
+        postgres:18 >/dev/null
     for _ in $(seq 1 60); do
         if docker exec "$container" pg_isready -h 127.0.0.1 -p 5432 -U docentra -d docentra_test >/dev/null 2>&1; then
             break
