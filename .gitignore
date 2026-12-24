@@ -9,4 +9,5 @@ STACK.md
 .DS_Store
 .idea/
 backups/
-.env.prod
+
+docker-compose.yml

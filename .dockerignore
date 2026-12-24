@@ -6,5 +6,5 @@ web/node_modules
 web/.svelte-kit
 web/build
 .env
-.env.*
+template.env
 backups
