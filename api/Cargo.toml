@@ -3,6 +3,7 @@ name = "docentra-api"
 version = "0.1.0"
 edition = "2021"
 publish = false
+default-run = "docentra-api"
 
 [lib]
 name = "docentra_api"
