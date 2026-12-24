@@ -12,12 +12,12 @@ async fn main() {
 
 async fn run() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "docentra_api=info,rocket=info".into()),
-        )
-        .init();
+    // tracing_subscriber::fmt()
+    //     .with_env_filter(
+    //         tracing_subscriber::EnvFilter::try_from_default_env()
+    //             .unwrap_or_else(|_| "docentra_api=info,rocket=info".into()),
+    //     )
+    //     .init();
 
     let config = Config::from_env()?;
     let pool = db::pool(&config.database_url, 16)?;

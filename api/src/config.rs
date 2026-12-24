@@ -26,9 +26,7 @@ impl Config {
             session_secure: std::env::var("COOKIE_SECURE")
                 .map(|v| v.eq_ignore_ascii_case("true"))
                 .unwrap_or(false),
-            static_dir: std::env::var_os("STATIC_DIR")
-                .map(PathBuf::from)
-                .unwrap_or_else(|| PathBuf::from("../web/build")),
+            static_dir: PathBuf::from("web/build"),
         })
     }
 }

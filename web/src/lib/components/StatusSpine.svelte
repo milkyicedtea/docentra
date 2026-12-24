@@ -3,7 +3,7 @@
 
   let { status }: { status: string } = $props()
   let meta = $derived(statusMeta(status))
-  let stages = [1, 2, 3]
+  const stages = [1, 2, 3]
 </script>
 
 <div

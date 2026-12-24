@@ -24,7 +24,7 @@
   let error = $state('')
   let notice = $state('')
   let busy = $state('')
-  let reasons = $state<Record<string, string>>({})
+  const reasons = $state<Record<string, string>>({})
   let waivingUser = $state<string | null>(null)
   let waiveReason = $state('')
   let showHistory = $state(false)
@@ -294,7 +294,7 @@
   <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
     <div class="space-y-3">
       {#each targets as target (target.user.id)}
-        {@const draft = draftFor(target)}
+        {const draft = $derived(draftFor(target))}
         <details
           class="card overflow-hidden"
           open={targets.length === 1 || target.user.id === session.user?.id}

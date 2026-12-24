@@ -2,11 +2,9 @@
 #
 # `just` lists the recipes. Everything here is a thin alias over cargo commands
 # and the package.json scripts in web/ — no CI, deployment, or orchestration.
-# `test` needs the dev database up: docker compose up -d db.
+# `test` starts a disposable Postgres container unless TEST_DATABASE_URL is set.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
-
-test_database := env("TEST_DATABASE_URL", "postgres://docentra:docentra@localhost:5432/docentra_test")
 
 # List the recipes.
 [private]
@@ -43,7 +41,34 @@ check-web:
 test: test-api
 
 test-api:
-    TEST_DATABASE_URL={{test_database}} cargo test --manifest-path api/Cargo.toml --all-targets
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -n "${TEST_DATABASE_URL:-}" ]]; then
+        cargo test --manifest-path api/Cargo.toml --all-targets
+        exit 0
+    fi
+    container="docentra-test-db-$$"
+    cleanup() {
+        docker rm -f "$container" >/dev/null 2>&1 || true
+    }
+    trap cleanup EXIT
+    docker run --rm -d --name "$container" \
+        -e POSTGRES_USER=docentra \
+        -e POSTGRES_PASSWORD=docentra \
+        -e POSTGRES_DB=docentra_test \
+        -p 127.0.0.1::5432 \
+        postgres:17 >/dev/null
+    for _ in $(seq 1 60); do
+        if docker exec "$container" pg_isready -h 127.0.0.1 -p 5432 -U docentra -d docentra_test >/dev/null 2>&1; then
+            break
+        fi
+        sleep 0.5
+    done
+    docker exec "$container" pg_isready -h 127.0.0.1 -p 5432 -U docentra -d docentra_test >/dev/null
+    published="$(docker port "$container" 5432/tcp | head -n 1)"
+    port="${published##*:}"
+    export TEST_DATABASE_URL="postgres://docentra:docentra@127.0.0.1:${port}/docentra_test"
+    cargo test --manifest-path api/Cargo.toml --all-targets
 
 # Build both API binaries and the static web bundle.
 build: build-api build-web

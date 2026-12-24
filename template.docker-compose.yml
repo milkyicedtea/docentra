@@ -1,0 +1,70 @@
+name: docentra
+
+services:
+  docentra:
+    image: milkyicedtea/docentra
+    build:
+      context: .
+    container_name: docentra
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_started
+    expose:
+      - "8000"
+    ports:
+      - "8000:8000"
+    networks:
+      - docentra_net
+#      - caddy_net
+    restart: unless-stopped
+
+
+
+  postgres:
+    image: postgres:17
+    container_name: docentra-db
+    env_file:
+      - .env
+    expose:
+      - "5432"
+#    ports:
+#      - "5432:5432"
+    volumes:
+      - docentra-pg:/var/lib/postgresql/data
+    networks:
+      - docentra_net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docentra -d docentra"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: docentra-seaweed
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+    volumes:
+      - docentra-weed:/data
+      - ./infra/seaweedfs-s3.json:/etc/seaweedfs/s3.json:ro
+    expose:
+      - "8333"
+#    ports:
+#      - "8333:8333"
+    networks:
+      - docentra_net
+    restart: unless-stopped
+
+volumes:
+  docentra-pg:
+  docentra-weed:
+
+networks:
+  docentra_net:
+    driver: bridge
+  caddy_net:
+    external: true

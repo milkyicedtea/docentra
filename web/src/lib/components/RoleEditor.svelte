@@ -26,7 +26,7 @@
   let name = $state(untrack(() => role?.name ?? ''))
   let rank = $state<number>(untrack(() => role?.rank ?? 10))
   let isDefault = $state(untrack(() => role?.is_default ?? false))
-  let choices = $state<Record<string, Choice>>(
+  const choices = $state<Record<string, Choice>>(
     untrack(() => Object.fromEntries(permissionKeys.map((key) => [key, initialChoice(key)])))
   )
   let error = $state('')

@@ -5,6 +5,7 @@ use rocket::http::{ContentType, Status};
 use rocket::request::Request;
 use rocket::response::{self, Responder, Response};
 
+#[cfg(not(debug_assertions))]
 use crate::config::Config;
 use crate::error::ApiError;
 
@@ -27,22 +28,33 @@ impl<'r> Responder<'r, 'static> for SpaShell {
 /// Client-side routes fall back to the SPA shell; API and asset misses do not.
 #[catch(404)]
 pub async fn not_found(request: &Request<'_>) -> Result<SpaShell, ApiError> {
-    let path = request.uri().path().as_str();
-    let looks_like_asset = path
-        .rsplit('/')
-        .next()
-        .map(|segment| segment.contains('.'))
-        .unwrap_or(false);
-    if path == "/api" || path.starts_with("/api/") || (looks_like_asset && !path.ends_with(".html"))
+    #[cfg(debug_assertions)]
     {
-        return Err(ApiError::not_found("route"));
+        let _ = request;
+        Err(ApiError::not_found("route"))
     }
-    let config = request
-        .rocket()
-        .state::<Config>()
-        .ok_or_else(|| ApiError::internal(anyhow::anyhow!("config missing from state")))?;
-    let body = tokio::fs::read_to_string(config.static_dir.join("index.html"))
-        .await
-        .map_err(ApiError::internal)?;
-    Ok(SpaShell { body })
+
+    #[cfg(not(debug_assertions))]
+    {
+        let path = request.uri().path().as_str();
+        let looks_like_asset = path
+            .rsplit('/')
+            .next()
+            .map(|segment| segment.contains('.'))
+            .unwrap_or(false);
+        if path == "/api"
+            || path.starts_with("/api/")
+            || (looks_like_asset && !path.ends_with(".html"))
+        {
+            return Err(ApiError::not_found("route"));
+        }
+        let config = request
+            .rocket()
+            .state::<Config>()
+            .ok_or_else(|| ApiError::internal(anyhow::anyhow!("config missing from state")))?;
+        let body = tokio::fs::read_to_string(config.static_dir.join("index.html"))
+            .await
+            .map_err(ApiError::internal)?;
+        Ok(SpaShell { body })
+    }
 }

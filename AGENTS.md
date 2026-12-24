@@ -3,17 +3,26 @@
 Document-requirement platform: Rust/Rocket API + SvelteKit 5 SPA, PostgreSQL, S3-compatible
 object storage. Bun is the JS toolchain; `just` is the only task entry point.
 
+## Version control
+
+For version control practices, see the `COMMIT.md` file.
+
 ## Repository
 
 - `api/` — Rust backend (bins `docentra-api`, `docentra-admin`). Owns business rules,
-  authorization, SQL and object-storage credentials. Mounts `/api/v1` and serves `web/build`
-  through Rocket's `FileServer`, with a 404 catcher that returns the SPA shell for
-  non-API/non-asset paths (`api/src/spa.rs`); one Docker image holds both.
+  authorization, SQL and object-storage credentials. Mounts `/api/v1` and, in release builds
+  only (`cfg(not(debug_assertions))`), serves `web/build` through Rocket's `FileServer` with a
+  404 catcher returning the SPA shell for non-API/non-asset paths (`api/src/spa.rs`). Debug
+  builds return JSON 404s so Vite owns the frontend. One Docker image holds both.
 - `web/` — SvelteKit 5, `@sveltejs/adapter-static` with `fallback: 'index.html'`, `ssr = false`
   and `prerender = false` in `src/routes/+layout.ts`. It is a client-side SPA, not a
   SvelteKit server app.
 - `justfile` — thin aliases over `cargo` and the `web/package.json` scripts. No CI, deploy or
   environment lanes.
+- `template.env` and `template.docker-compose.yml` are committed templates; `.env` and
+  `docker-compose.yml` are gitignored copies for local or deployment use. `STATIC_DIR` is not
+  configurable: the bundle is always read from `web/build` relative to cwd (`/app/web/build`
+  in the image).
 - `biome.json` — formatter/linter for `web/src`, `web/*.config.ts` and the Svelte components.
 
 ## Domain semantics
@@ -128,10 +137,6 @@ These are invariants, not suggestions — they shape schema, API and UI names:
   renumber an applied migration; add a new one.
 - `cargo fmt` clean and `cargo clippy --all-targets -- -D warnings` clean before committing.
 
-## Version control
-
-For version control practices, see the `COMMIT.md` file.
-
 ## Process
 
 - When tasks do not depend on each other, parallel agents are welcome.
@@ -140,12 +145,10 @@ For version control practices, see the `COMMIT.md` file.
   - `just lint` — `cargo clippy -D warnings` + `biome check`
   - `just fmt` — `cargo fmt` + `biome format --write`
   - `just build` — API binaries + static `web/build`
-  - `just test` — Rust tests; needs the dev database up (`docker compose up -d db`) and
-    reads `TEST_DATABASE_URL` (defaults to the local `docentra_test` database)
+  - `just test` — Rust tests against a disposable `postgres:17` container; if
+    `TEST_DATABASE_URL` is set, uses that existing test database instead
   - `just everything` runs fmt, lint, check, test and build in order.
 - Never start the API, the Vite dev server or a browser during verification unless
   explicitly asked; the developer runs application services.
-- Deployment only on request, from `.env.prod`:
-  `docker compose --env-file .env.prod -f docker-compose.prod.yml build` / `up -d`.
 - Generated output is never edited by hand: `web/.svelte-kit/`, `web/build/`,
   `web/node_modules/`, `api/target/`.

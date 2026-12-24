@@ -19,6 +19,7 @@ pub mod app {
     use deadpool_postgres::Pool;
     use rocket::{Build, Rocket};
 
+    #[cfg(not(debug_assertions))]
     use rocket::fs::FileServer;
 
     use crate::config::Config;
@@ -26,16 +27,20 @@ pub mod app {
     use crate::storage::Storage;
 
     pub fn build(pool: Pool, config: Config, storage: Storage, bus: Bus) -> Rocket<Build> {
+        #[cfg(not(debug_assertions))]
         let static_dir = config.static_dir.clone();
-        let mut rocket = rocket::build()
+        let rocket = rocket::build()
             .manage(pool)
             .manage(config)
             .manage(storage)
             .manage(bus)
             .mount("/api/v1", crate::routes::all());
-        if static_dir.is_dir() {
-            rocket = rocket.mount("/", FileServer::from(static_dir).rank(10));
-        }
+        #[cfg(not(debug_assertions))]
+        let rocket = if static_dir.is_dir() {
+            rocket.mount("/", FileServer::from(static_dir).rank(10))
+        } else {
+            rocket
+        };
         rocket.register("/", rocket::catchers![crate::spa::not_found])
     }
 }
