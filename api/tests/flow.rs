@@ -23,7 +23,7 @@ fn config(url: &str) -> Config {
         s3_access_key: "docentra".into(),
         s3_secret_key: "docentra-dev-secret".into(),
         session_secure: false,
-        static_dir: std::path::PathBuf::from("../web/build"),
+        static_dir: std::path::PathBuf::from("web/build"),
     }
 }
 

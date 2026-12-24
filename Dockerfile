@@ -32,11 +32,10 @@ WORKDIR /app
 
 COPY --from=api /app/docentra-api /usr/local/bin/docentra-api
 COPY --from=api /app/docentra-admin /usr/local/bin/docentra-admin
-COPY --from=web /web/build /app/static
+COPY --from=web /web/build /app/web/build
 
 ENV ROCKET_ADDRESS=0.0.0.0 \
-  ROCKET_PORT=8000 \
-  STATIC_DIR=/app/static
+  ROCKET_PORT=8000
 
 EXPOSE 8000
 USER docentra
