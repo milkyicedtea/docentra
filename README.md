@@ -123,9 +123,9 @@ name).
 | `just build` | API binaries + static `web/build` |
 | `just everything` | all of the above, in order |
 
-`just test` expects a database at `TEST_DATABASE_URL`, defaulting to
-`postgres://docentra:docentra@localhost:5432/docentra_test`; create it once with
-`createdb docentra_test` (or `docker compose exec postgres createdb -U docentra docentra_test`).
+`just test` starts a disposable `postgres:17` Docker container on a random local port, runs
+the suite, and removes the container afterwards. Set `TEST_DATABASE_URL` to run against an
+existing disposable database instead.
 
 CI runs the same gates on push and pull request: rustfmt, clippy and tests on the backend
 (with a PostgreSQL service), and install, lint, type-check and build on the frontend.

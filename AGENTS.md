@@ -145,8 +145,8 @@ These are invariants, not suggestions — they shape schema, API and UI names:
   - `just lint` — `cargo clippy -D warnings` + `biome check`
   - `just fmt` — `cargo fmt` + `biome format --write`
   - `just build` — API binaries + static `web/build`
-  - `just test` — Rust tests; needs the dev database up (`docker compose up -d postgres`) and
-    reads `TEST_DATABASE_URL` (defaults to the local `docentra_test` database)
+  - `just test` — Rust tests against a disposable `postgres:17` container; if
+    `TEST_DATABASE_URL` is set, uses that existing test database instead
   - `just everything` runs fmt, lint, check, test and build in order.
 - Never start the API, the Vite dev server or a browser during verification unless
   explicitly asked; the developer runs application services.
