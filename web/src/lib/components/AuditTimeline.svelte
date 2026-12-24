@@ -99,7 +99,7 @@
 {:else}
   <ol class="relative ml-1 space-y-4 border-l border-line pl-4">
     {#each entries as entry (entry.id)}
-      {@const summary = describe(entry)}
+      {const summary = $derived(describe(entry))}
       <li class="relative">
         <span class="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-navy"></span>
         <p class="text-sm">
