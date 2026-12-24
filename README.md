@@ -63,8 +63,9 @@ and a waiver is never counted as a completion.
 | Toolchain | Bun 1.4, `just` |
 | Deployment | one Docker image, Caddy in front, SeaweedFS as local S3 |
 
-The Rust API also serves the built web bundle, so production is a single process behind
-Caddy. It returns the SPA shell for any non-API path that isn't a static asset.
+In release builds the Rust API also serves the built web bundle, so production is a single
+process behind Caddy. It returns the SPA shell for any non-API path that isn't a static
+asset. Debug builds (`just run`) do not serve `web/build`; the Vite dev server owns the SPA.
 
 ## Layout
 
@@ -88,11 +89,17 @@ justfile             task aliases for cargo and bun
 Prerequisites: Rust (1.100+), Bun 1.4+, Docker, and [`just`](https://github.com/casey/just).
 
 ```sh
-docker compose up -d          # PostgreSQL on 5432, SeaweedFS S3 on 8333
-cp .env.example .env          # dev credentials, already matching the compose file
+cp template.docker-compose.yml docker-compose.yml
+cp template.env .env          # dev credentials
+docker compose up -d postgres seaweedfs   # infra only; API runs via just run
 just run                      # API on http://127.0.0.1:8000, migrations run on startup
 just run-web                  # Vite dev server on http://127.0.0.1:5173, /api proxied
 ```
+
+`template.env` targets the compose network (`POSTGRES_HOST=docentra-db`,
+`S3_ENDPOINT=http://docentra-seaweed:8333`). To run the API on the host with `just run`,
+set `POSTGRES_HOST=localhost` and `S3_ENDPOINT=http://localhost:8333`, and uncomment the
+`5432`/`8333` port mappings in `docker-compose.yml`.
 
 The first account has to be created from the command line, because there is no public
 sign-up:
@@ -118,7 +125,7 @@ name).
 
 `just test` expects a database at `TEST_DATABASE_URL`, defaulting to
 `postgres://docentra:docentra@localhost:5432/docentra_test`; create it once with
-`createdb docentra_test` (or `docker compose exec db createdb -U docentra docentra_test`).
+`createdb docentra_test` (or `docker compose exec postgres createdb -U docentra docentra_test`).
 
 CI runs the same gates on push and pull request: rustfmt, clippy and tests on the backend
 (with a PostgreSQL service), and install, lint, type-check and build on the frontend.
@@ -126,13 +133,15 @@ CI runs the same gates on push and pull request: rustfmt, clippy and tests on th
 ## Deployment
 
 The `Dockerfile` builds the web bundle and both Rust binaries, and ships them in one Debian
-image that runs `docentra-api` on port 8000. `docker-compose.prod.yml` adds PostgreSQL, Caddy
-(TLS and the public hostnames) and SeaweedFS behind it:
+image that runs `docentra-api` on port 8000. The compose stack adds PostgreSQL and
+SeaweedFS; TLS and public hostnames are handled by an external Caddy on the `caddy_net`
+network (uncomment the network in `docker-compose.yml` and use `infra/Caddyfile`):
 
 ```sh
-cp .env.prod.example .env.prod     # fill in passwords, hostnames, bucket credentials
-docker compose --env-file .env.prod -f docker-compose.prod.yml build
-docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+cp template.docker-compose.yml docker-compose.yml
+cp template.env .env                # fill in passwords, public hostnames, bucket credentials
+docker compose build
+docker compose up -d
 ```
 
 `scripts/backup.sh` and `scripts/restore.sh` dump and restore the database and the bucket
